@@ -24,6 +24,7 @@ public class MACROS {
             this.state = state;
         }
     }
+    private TLockState tLockState =TLockState.TLock_OFF;
 
     public class TargetLock {
 
@@ -33,10 +34,14 @@ public class MACROS {
 
         // Gets lock angle automatically using Pedro's follower odometry
         public double runGetLockAngle(double targetX, double targetY, double width) {
-            if (TLockState. = TLockState.TLock_ON)
-            if (follower == null) return 0.0;
-            Pose pose = follower.pose();
-            return getLockAngle(pose.x(), pose.y(), targetX, targetY, width);
+            if (tLockState == TLockState.TLock_ON) {
+                if (follower == null) return 0.0;
+                Pose pose = follower.pose();
+                return getLockAngle(pose.x(), pose.y(), targetX, targetY, width);
+            }
+            else{
+                return 0;
+            }
         }
 
         public double getLockAngle(double x, double y, double targetX, double targetY, double width) {

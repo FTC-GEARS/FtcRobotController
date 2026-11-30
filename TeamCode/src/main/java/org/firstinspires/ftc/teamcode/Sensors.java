@@ -16,7 +16,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import com.acmerobotics.dashboard.FtcDashboard;
 
 import java.util.List;
-public class Sensors extends NewRobotTeleopMecanum{
+public class Sensors extends PedroTeleop{
 
     private FtcDashboard dashboard;
 
@@ -118,7 +118,7 @@ public class Sensors extends NewRobotTeleopMecanum{
 
             index++;
         }
-
+        addTele("test","test");
         telemetry.update();
         dashboard.sendTelemetryPacket(mainPacket);
     }
