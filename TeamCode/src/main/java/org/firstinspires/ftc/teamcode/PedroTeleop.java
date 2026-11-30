@@ -44,6 +44,13 @@ public class PedroTeleop extends OpMode {
 
     }
 
+    @Override
+    public void start(){
+        follower.setPose(OpModeStorage.autonomousEndPose);
+        follower.update();
+    }
+
+
     private boolean previousA, previousShoot, previousX, previousY, previousDU, previousDD, previousL1, previousResetYaw = false;
 
     TelemetryPacket mainPacket = new TelemetryPacket();

@@ -54,4 +54,9 @@ public class AutoInstaPark extends OpMode {
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.update();
     }
+
+    @Override
+    public void stop() {
+        OpModeStorage.autonomousEndPose = follower.pose(); //saves your position in that file
+    }
 }
