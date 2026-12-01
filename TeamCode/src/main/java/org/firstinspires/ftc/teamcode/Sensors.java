@@ -62,31 +62,28 @@ public class Sensors{
                 .startCameraStream(streamProcessor, 0);
 
         addTele(initPacket, "Camera initializing...", "");
+        if(telemetry != null){
+            telemetry.update();
+        }
 
-        telemetry.update();
     }
-    public void runCam(){
+    public void runCam() {
         TelemetryPacket mainPacket = new TelemetryPacket();
 
         List<AprilTagDetection> detections =
                 aprilTag.getDetections();
 
         // Basic system information
-        addTele(mainPacket,"Status", "Running");
-        addTele(mainPacket,"Camera State", visionPortal.getCameraState().toString());
-        addTele(mainPacket,"Total Detections", detections.size());
+        addTele(mainPacket, "Status", "Running");
+        addTele(mainPacket, "Camera State", visionPortal.getCameraState().toString());
+        addTele(mainPacket, "Total Detections", detections.size());
 
 
         int index = 0;
 
         for (AprilTagDetection detection : detections) {
 
-            telemetry.addData(
-                    "Detection " + index + " Type",
-                    detection.getClass().getSimpleName()
-            );
-
-            mainPacket.put(
+            addTele(mainPacket,
                     "Detection " + index + " Type",
                     detection.getClass().getSimpleName()
             );
@@ -96,18 +93,15 @@ public class Sensors{
                 AprilTagClusterDetection cluster =
                         (AprilTagClusterDetection) detection;
 
-                telemetry.addData(
-                        "Cluster " + index,
-                        cluster.metadata.name
-                );
 
-                mainPacket.put(
+
+                addTele(mainPacket,
                         "Cluster " + index,
                         cluster.metadata.name
                 );
-                addTele(mainPacket,"Range", detection.ftcPose.range);
-                addTele(mainPacket,"Bearing", detection.ftcPose.bearing);
-                addTele(mainPacket,"Yaw", detection.ftcPose.yaw);
+                addTele(mainPacket, "Range", detection.ftcPose.range);
+                addTele(mainPacket, "Bearing", detection.ftcPose.bearing);
+                addTele(mainPacket, "Yaw", detection.ftcPose.yaw);
 
             } else if (detection instanceof AprilTagSingleDetection) {
 
@@ -119,15 +113,17 @@ public class Sensors{
                         "Tag " + index + " ID",
                         tag.id
                 );
-                addTele(mainPacket,"Range", detection.ftcPose.range);
-                addTele(mainPacket,"Bearing", detection.ftcPose.bearing);
-                addTele(mainPacket,"Yaw", detection.ftcPose.yaw);
+                addTele(mainPacket, "Range", detection.ftcPose.range);
+                addTele(mainPacket, "Bearing", detection.ftcPose.bearing);
+                addTele(mainPacket, "Yaw", detection.ftcPose.yaw);
             }
 
             index++;
         }
-        addTele(mainPacket,"test","test");
-        telemetry.update();
+        addTele(mainPacket, "test", "test");
+        if(telemetry != null){
+            telemetry.update();
+        }
         dashboard.sendTelemetryPacket(mainPacket);
     }
     public void close() {
