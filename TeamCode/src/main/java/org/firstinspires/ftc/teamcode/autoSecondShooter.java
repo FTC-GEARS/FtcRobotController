@@ -20,7 +20,7 @@ public class autoSecondShooter extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
-                waitMs(10000),
+                waitMs(10000 ),
                 auto.shooterOn(),
                 auto.intakeOn(),
                 follow(follower, AutoCommon.secondStartToScore()),
