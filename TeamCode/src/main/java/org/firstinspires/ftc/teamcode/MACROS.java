@@ -33,16 +33,15 @@ public class MACROS {
         }
 
         // Gets lock angle automatically using Pedro's follower odometry
-        public double runGetLockAngle(double targetX, double targetY, double width) {
-            if (tLockState == TLockState.TLock_ON) {
-                if (follower == null) return 0.0;
+        /*public Pose runGetLockAngle(double targetX, double targetY, double width, Pose OGPose) {
+            if (tLockState == TLockState.TLock_ON && follower != null) {
                 Pose pose = follower.pose();
-                return getLockAngle(pose.x(), pose.y(), targetX, targetY, width);
+                return new Pose(getLockAngle(pose.x(), pose.y(), targetX, targetY, width));
             }
             else{
-                return 0;
+                return OGPose;
             }
-        }
+        }*/
 
         public double getLockAngle(double x, double y, double targetX, double targetY, double width) {
             double a = targetX - x;

@@ -40,16 +40,12 @@ public class PedroTeleop extends OpMode {
         intake.initIntake(hardwareMap, maxIntake);
         mGuts.initGuts(hardwareMap, maxPasser, shooterRPM);
         dashboard = FtcDashboard.getInstance();
-        sensors.initCam();
+        sensors.initCam(hardwareMap);
 
-    }
-
-    @Override
-    public void start(){
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
-    }
 
+    }
 
     private boolean previousA, previousShoot, previousX, previousY, previousDU, previousDD, previousL1, previousResetYaw = false;
 
