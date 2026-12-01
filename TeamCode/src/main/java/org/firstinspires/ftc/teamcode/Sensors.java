@@ -1,135 +1,139 @@
 
 package org.firstinspires.ftc.teamcode;
 
-
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.PedroTeleop;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
-public class Sensors{
+
+public class Sensors {
 
     private FtcDashboard dashboard;
-
     private VisionPortal visionPortal;
     private AprilTagProcessor aprilTag;
-    TelemetryPacket initPacket = new TelemetryPacket();
+    private Telemetry telemetry;
 
+    public void initCam(HardwareMap hardwareMap, Telemetry telemetry) {
 
-    public void addTele(TelemetryPacket packet, String caption, Object data){
-        data = data.toString();
-        if(telemetry != null){
-            telemetry.addData(caption, data);
-        }
-        packet.put(caption, data);
-        packet.put("caption"," data");
-    }
-
-    public void initCam(HardwareMap hardwareMap) {
-
-        // Create the AprilTag processor
-        aprilTag = AprilTagProcessor.easyCreateWithDefaults();
-
-        DashboardCameraStreamProcessor streamProcessor =
-                new DashboardCameraStreamProcessor();
-
+        this.telemetry = telemetry;
         dashboard = FtcDashboard.getInstance();
 
-        // Initialize the webcam
+        // Create AprilTag processor
+        aprilTag = AprilTagProcessor.easyCreateWithDefaults();
+
+        // Initialize webcam and VisionPortal
         visionPortal = new VisionPortal.Builder()
                 .setCamera(hardwareMap.get(
                         WebcamName.class, "Webcam 1"))
                 .addProcessor(aprilTag)
-                .addProcessor(streamProcessor)
                 .build();
 
-        FtcDashboard.getInstance()
-                .startCameraStream(streamProcessor, 0);
+        // Send camera feed directly to FTC Dashboard
+        dashboard.startCameraStream(visionPortal, 0);
 
-        addTele(initPacket, "Camera initializing...", "");
-        if(telemetry != null){
-            telemetry.update();
+        telemetry.addData("Camera", "Initializing...");
+        telemetry.update();
+    }
+
+    public void runCam(TelemetryPacket packet) {
+
+        if (visionPortal == null || aprilTag == null) {
+            return;
         }
 
-    }
-    public void runCam() {
-        TelemetryPacket mainPacket = new TelemetryPacket();
+        // Camera information
+        telemetry.addData("Camera State",
+                visionPortal.getCameraState());
 
         List<AprilTagDetection> detections =
                 aprilTag.getDetections();
 
-        // Basic system information
-        addTele(mainPacket, "Status", "Running");
-        addTele(mainPacket, "Camera State", visionPortal.getCameraState().toString());
-        addTele(mainPacket, "Total Detections", detections.size());
+        telemetry.addData("Total Detections",
+                detections.size());
 
+        packet.put("Camera State",
+                visionPortal.getCameraState().toString());
+
+        packet.put("Total Detections",
+                detections.size());
 
         int index = 0;
 
         for (AprilTagDetection detection : detections) {
-
-            addTele(mainPacket,
-                    "Detection " + index + " Type",
-                    detection.getClass().getSimpleName()
-            );
 
             if (detection instanceof AprilTagClusterDetection) {
 
                 AprilTagClusterDetection cluster =
                         (AprilTagClusterDetection) detection;
 
+                String name = cluster.metadata != null
+                        ? cluster.metadata.name
+                        : "Unknown";
 
+                telemetry.addData(
+                        "Cluster " + index, name);
 
-                addTele(mainPacket,
-                        "Cluster " + index,
-                        cluster.metadata.name
-                );
-                addTele(mainPacket, "Range", detection.ftcPose.range);
-                addTele(mainPacket, "Bearing", detection.ftcPose.bearing);
-                addTele(mainPacket, "Yaw", detection.ftcPose.yaw);
+                packet.put("Cluster " + index, name);
 
             } else if (detection instanceof AprilTagSingleDetection) {
 
                 AprilTagSingleDetection tag =
                         (AprilTagSingleDetection) detection;
 
-                addTele(
-                        mainPacket,
-                        "Tag " + index + " ID",
-                        tag.id
-                );
-                addTele(mainPacket, "Range", detection.ftcPose.range);
-                addTele(mainPacket, "Bearing", detection.ftcPose.bearing);
-                addTele(mainPacket, "Yaw", detection.ftcPose.yaw);
+                telemetry.addData(
+                        "Tag " + index + " ID", tag.id);
+
+                packet.put(
+                        "Tag " + index + " ID", tag.id);
             }
+
+            telemetry.addData(
+                    "Range " + index,
+                    detection.ftcPose.range);
+
+            telemetry.addData(
+                    "Bearing " + index,
+                    detection.ftcPose.bearing);
+
+            telemetry.addData(
+                    "Yaw " + index,
+                    detection.ftcPose.yaw);
+
+            packet.put(
+                    "Range " + index,
+                    detection.ftcPose.range);
+
+            packet.put(
+                    "Bearing " + index,
+                    detection.ftcPose.bearing);
+
+            packet.put(
+                    "Yaw " + index,
+                    detection.ftcPose.yaw);
 
             index++;
         }
-        addTele(mainPacket, "test", "test");
-        if(telemetry != null){
-            telemetry.update();
-        }
-        dashboard.sendTelemetryPacket(mainPacket);
     }
+
     public void close() {
-        dashboard.stopCameraStream();
-        visionPortal.close();
+
+        if (dashboard != null) {
+            dashboard.stopCameraStream();
+        }
+
+        if (visionPortal != null) {
+            visionPortal.close();
+        }
     }
-
-
 }
