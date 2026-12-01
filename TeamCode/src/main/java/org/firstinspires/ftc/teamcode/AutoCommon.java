@@ -23,13 +23,13 @@ public class AutoCommon {
     // Poses
     // -------------------------------------------------------------------------
 
-    public static final Pose startPose         = poseFactory.of(60, 9, 270);
-    public static final Pose scorePose         = poseFactory.of(60, 13, 270);
+    public static final Pose startPose         = poseFactory.of(58, 9, 270);
+    public static final Pose scorePose         = poseFactory.of(58, 9+4, 270);
     public static final Pose controlPose1      = poseFactory.of(24, 24, 270);
     public static final Pose pickupPose        = poseFactory.of(9, 10, 180);
     public static final Pose parkPose          = poseFactory.of(17, 94, 270);
-    public static final Pose secondStartPose = poseFactory.of(60, 132.5, 90);
-    public static final Pose secondscorePose = poseFactory.of(60, 132.5, 90);
+    public static final Pose secondStartPose = poseFactory.of(58, 132.5, 90);
+    public static final Pose secondScorePose = poseFactory.of(58, 132.5-4, 90);
     public static final Pose farParkPose       = poseFactory.of(17, 125, 180);
 
     public static final Pose instaparkstartPose       = poseFactory.of(12, 132.5, 90);
@@ -40,6 +40,8 @@ public class AutoCommon {
     public static Path startToScore() {
         return line(startPose, scorePose).linear(startPose, scorePose);
     }
+    public static Path secondStartToScore() { return line(secondStartPose,secondScorePose ).linear(secondStartPose,secondScorePose); }
+    public static Path secondScoreToPark() { return line(secondScorePose,farParkPose ).linear(secondStartPose,farParkPose); }
     public static Path instaPark() { return line(instaparkstartPose , farParkPose).linear(instaparkstartPose , farParkPose); }
     public static Path scoreToPickup() { return line(scorePose, pickupPose).linear(startPose, pickupPose); }
     public static Path pickupToScore() { return line(pickupPose, scorePose).linear(pickupPose, scorePose); }

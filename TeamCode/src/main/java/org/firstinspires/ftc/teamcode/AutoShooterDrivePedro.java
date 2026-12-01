@@ -12,7 +12,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Auto: pedro ", group = "Autonomous")
+@Autonomous(name = "Auto: firstShooter ", group = "Autonomous")
 public class AutoShooterDrivePedro extends OpMode {
     private Follower follower;
     private final AutoCommon auto = new AutoCommon();
@@ -23,7 +23,10 @@ public class AutoShooterDrivePedro extends OpMode {
                 auto.intakeOn(),
                 follow(follower, AutoCommon.startToScore()),
                 auto.passerOnThenOff(),
+                auto.shooterOff(),
+                auto.intakeOff(),
                 follow(follower, AutoCommon.park())
+
         );
     }
 
