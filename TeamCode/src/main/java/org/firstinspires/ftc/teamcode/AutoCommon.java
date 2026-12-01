@@ -29,7 +29,9 @@ public class AutoCommon {
     public static final Pose pickupPose        = poseFactory.of(9, 10, 180);
     public static final Pose parkPose          = poseFactory.of(17, 94, 270);
     public static final Pose secondStartPose = poseFactory.of(58, 132.5, 90);
+    public static final Pose secondcontroltPose = poseFactory.of(58, 132.5 - 9, 90);
     public static final Pose secondScorePose = poseFactory.of(58, 132.5-4, 90);
+
     public static final Pose farParkPose       = poseFactory.of(17, 125, 180);
 
     public static final Pose instaparkstartPose       = poseFactory.of(12, 132.5, 90);
@@ -41,14 +43,12 @@ public class AutoCommon {
         return line(startPose, scorePose).linear(startPose, scorePose);
     }
     public static Path secondStartToScore() { return line(secondStartPose,secondScorePose ).linear(secondStartPose,secondScorePose); }
-    public static Path secondScoreToPark() { return line(secondScorePose,farParkPose ).linear(secondStartPose,farParkPose); }
+    public static Path secondScoreToPark() { return curve(secondScorePose,secondcontroltPose,farParkPose ).linear(secondStartPose,farParkPose); }
     public static Path instaPark() { return line(instaparkstartPose , farParkPose).linear(instaparkstartPose , farParkPose); }
     public static Path scoreToPickup() { return line(scorePose, pickupPose).linear(startPose, pickupPose); }
     public static Path pickupToScore() { return line(pickupPose, scorePose).linear(pickupPose, scorePose); }
 
-    public static Path park() {
-        return curve(scorePose, controlPose1, parkPose).linear(scorePose, parkPose);
-    }
+    public static Path park() { return curve(scorePose, controlPose1, parkPose).linear(scorePose, parkPose);}
 
     // -------------------------------------------------------------------------
     // Mechanisms & Configuration
@@ -56,7 +56,7 @@ public class AutoCommon {
 
     public static final double DEFAULT_MAX_INTAKE = 0.8;
     public static final double DEFAULT_MAX_PASSER = 0.8;
-    public static final double DEFAULT_SHOOTER_RPM = 1215;
+    public static final double DEFAULT_SHOOTER_RPM = 1120;
 
     public final MainGuts mGuts = new MainGuts();
     public final IntakeV3 intake = new IntakeV3();

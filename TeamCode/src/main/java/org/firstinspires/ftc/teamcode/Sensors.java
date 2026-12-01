@@ -1,6 +1,9 @@
 
 package org.firstinspires.ftc.teamcode;
 
+
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -14,9 +17,12 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.teamcode.PedroTeleop;
 
 import java.util.List;
-public class Sensors extends PedroTeleop{
+public class Sensors{
 
     private FtcDashboard dashboard;
 
@@ -27,12 +33,14 @@ public class Sensors extends PedroTeleop{
 
     public void addTele(TelemetryPacket packet, String caption, Object data){
         data = data.toString();
-        telemetry.addData(caption, data);
+        if(telemetry != null){
+            telemetry.addData(caption, data);
+        }
         packet.put(caption, data);
         packet.put("caption"," data");
     }
 
-    public void initCam() {
+    public void initCam(HardwareMap hardwareMap) {
 
         // Create the AprilTag processor
         aprilTag = AprilTagProcessor.easyCreateWithDefaults();
@@ -118,7 +126,7 @@ public class Sensors extends PedroTeleop{
 
             index++;
         }
-        addTele("test","test");
+        addTele(mainPacket,"test","test");
         telemetry.update();
         dashboard.sendTelemetryPacket(mainPacket);
     }
