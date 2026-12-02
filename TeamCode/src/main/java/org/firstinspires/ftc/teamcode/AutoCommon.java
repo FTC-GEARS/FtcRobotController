@@ -46,7 +46,9 @@ public class AutoCommon {
     public static Path secondScoreToPark() { return curve(secondScorePose,secondcontroltPose,farParkPose ).linear(secondStartPose,farParkPose); }
     public static Path instaPark() { return line(instaparkstartPose , farParkPose).linear(instaparkstartPose , farParkPose); }
     public static Path scoreToPickup() { return line(scorePose, pickupPose).linear(startPose, pickupPose); }
-    public static Path pickupToScore() { return line(pickupPose, scorePose).linear(pickupPose, scorePose); }
+    public static Path pickupToScore() { return curve(pickupPose,parkPose, scorePose).linear(pickupPose, scorePose); }
+
+    public static Path pickuptosecondscore() { return line(pickupPose, secondScorePose).linear(pickupPose, secondScorePose); }
 
     public static Path park() { return curve(scorePose, controlPose1, parkPose).linear(scorePose, parkPose);}
 
