@@ -40,7 +40,7 @@ public class PedroTeleop extends OpMode {
         intake.initIntake(hardwareMap, maxIntake);
         mGuts.initGuts(hardwareMap, maxPasser, shooterRPM);
         dashboard = FtcDashboard.getInstance();
-        sensors.initCam(hardwareMap);
+        sensors.initCam(hardwareMap, telemetry);
 
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
@@ -49,19 +49,26 @@ public class PedroTeleop extends OpMode {
 
     private boolean previousA, previousShoot, previousX, previousY, previousDU, previousDD, previousL1, previousResetYaw = false;
 
-    TelemetryPacket mainPacket = new TelemetryPacket();
-    public void addTele(String caption, Object data){
-        data = data.toString();
-        telemetry.addData(caption, data);
-        mainPacket.put(caption, data);
 
+
+    public void addTele(TelemetryPacket packet,
+                        String caption, Object data) {
+
+        telemetry.addData(caption, data);
+        packet.put(caption, data);
     }
 
 
     @Override
     public void loop() {
 
-        sensors.runCam();
+        telemetry.clearAll();
+
+        // Create a fresh packet every loop
+        TelemetryPacket mainPacket = new TelemetryPacket();
+
+        // Add camera and AprilTag information
+        sensors.runCam(mainPacket);
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y,
@@ -137,17 +144,18 @@ public class PedroTeleop extends OpMode {
         previousResetYaw = currentResetYaw;
         previousL1 = currentL1;
 
-        addTele("Robot X", robotPose.x());
-        addTele("Robot Y", robotPose.y());
-        addTele("Robot Heading", Math.toDegrees(robotPose.heading()));
-        addTele("Passer State", mGuts.getPasserState());
-        addTele("Passer Power", mGuts.getPasserPower())  ;
-        addTele("Shooter State", mGuts.getShooterState());
-        addTele("Shooter Velocity", mGuts.getShooterVelocity());
-        addTele("Target Shooter RPM", shooterRPM);
-        addTele("--- Controls ---", "");
-        addTele("X: Toggle Intake | O: Toggle Passer | tri: Toggle Shooter","");
+        addTele(mainPacket,"Robot X", robotPose.x());
+        addTele(mainPacket,"Robot Y", robotPose.y());
+        addTele(mainPacket,"Robot Heading", Math.toDegrees(robotPose.heading()));
+        addTele(mainPacket,"Passer State", mGuts.getPasserState());
+        addTele(mainPacket,"Passer Power", mGuts.getPasserPower())  ;
+        addTele(mainPacket,"Shooter State", mGuts.getShooterState());
+        addTele(mainPacket,"Shooter Velocity", mGuts.getShooterVelocity());
+        addTele(mainPacket,"Target Shooter RPM", shooterRPM);
+        addTele(mainPacket,"--- Controls ---", "");
+        addTele(mainPacket,"X: Toggle Intake | O: Toggle Passer | tri: Toggle Shooter","");
 
+        telemetry.update();
         dashboard.sendTelemetryPacket(mainPacket);
     }
 
