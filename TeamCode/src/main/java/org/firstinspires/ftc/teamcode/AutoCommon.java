@@ -34,6 +34,9 @@ public class AutoCommon {
 
     public static final Pose farParkPose       = poseFactory.of(17, 125, 180);
 
+    public static final Pose control2Pose     = poseFactory.of(24, 113, 180);
+
+
     public static final Pose instaparkstartPose       = poseFactory.of(12, 132.5, 90);
     // -------------------------------------------------------------------------
     // Paths
@@ -46,9 +49,9 @@ public class AutoCommon {
     public static Path secondScoreToPark() { return curve(secondScorePose,secondcontroltPose,farParkPose ).linear(secondStartPose,farParkPose); }
     public static Path instaPark() { return line(instaparkstartPose , farParkPose).linear(instaparkstartPose , farParkPose); }
     public static Path scoreToPickup() { return line(scorePose, pickupPose).linear(startPose, pickupPose); }
-    public static Path pickupToScore() { return curve(pickupPose,parkPose, scorePose).linear(pickupPose, scorePose); }
+    public static Path pickupToScore() { return line(pickupPose, scorePose).linear(pickupPose, scorePose); }
 
-    public static Path pickuptosecondscore() { return line(pickupPose, secondScorePose).linear(pickupPose, secondScorePose); }
+    public static Path pickuptosecondscore() { return curve(pickupPose, control2Pose, secondScorePose).linear(pickupPose, secondScorePose); }
 
     public static Path park() { return curve(scorePose, controlPose1, parkPose).linear(scorePose, parkPose);}
 

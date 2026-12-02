@@ -24,6 +24,9 @@ public class Sensors {
     private AprilTagProcessor aprilTag;
     private Telemetry telemetry;
 
+    public boolean clusterDetected;
+    public int clusterI;
+
     public void initCam(HardwareMap hardwareMap, Telemetry telemetry) {
 
         this.telemetry = telemetry;
@@ -85,6 +88,9 @@ public class Sensors {
                         "Cluster " + index, name);
 
                 packet.put("Cluster " + index, name);
+                clusterI = index;
+                clusterDetected = true;
+
 
             } else if (detection instanceof AprilTagSingleDetection) {
 
@@ -96,6 +102,11 @@ public class Sensors {
 
                 packet.put(
                         "Tag " + index + " ID", tag.id);
+                clusterI = index;
+                clusterDetected = true;
+            }
+            else {
+                clusterDetected = false;
             }
 
             telemetry.addData(

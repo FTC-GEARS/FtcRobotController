@@ -17,7 +17,7 @@ public class Autopickup extends OpMode {
     private Follower follower;
     private final AutoCommon auto = new AutoCommon();
 
-    private Command autoRoutine() {
+    public Command autoRoutine() {
         return sequential(
                 auto.shooterOn(),
                 auto.intakeOn(),

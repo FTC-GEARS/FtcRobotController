@@ -18,7 +18,7 @@ public class autoSecondShooter extends OpMode {
     private Follower follower;
     private final AutoCommon auto = new AutoCommon();
 
-    private Command autoRoutine() {
+    public Command autoRoutine() {
         return sequential(
                 waitMs(10000 ),
                 auto.shooterOn(),
