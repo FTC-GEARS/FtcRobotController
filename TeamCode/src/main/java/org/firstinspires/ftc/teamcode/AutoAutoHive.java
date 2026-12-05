@@ -26,28 +26,46 @@ public class AutoAutoHive extends OpMode {
     private final AutoCommon auto = new AutoCommon();
 
 
+    private boolean hiveTipped = false;
+    private long scanStartMs;
+
+    // Samples the camera for 500 ms; if the "tipped" signal shows in any frame, it counts.
+    private Command scanHive() {
+        return Command.build()
+                .setStart(() -> { scanStartMs = System.currentTimeMillis(); hiveTipped = false; })
+                .setExecute(() -> {
+                    sensors.runCam(new TelemetryPacket());
+                    if (sensors.clusterDetected) hiveTipped = true;
+                })
+                .setDone(() -> System.currentTimeMillis() - scanStartMs >= 500)
+                .setEnd(endCondition -> {});
+    }
+
     private Command Routine() {
         return sequential(
                 auto.shooterOn(),
                 auto.intakeOn(),
                 follow(follower, AutoCommon.startToScore()),
                 auto.passerOnThenOff(),
-                follow(follower, AutoCommon.scoreToPickup()), //ALWAYS RUN
+                follow(follower, AutoCommon.scoreToPickup()),
+                scanHive(),
                 conditional(
-                        this::gotCluster,
-
-                        sequential(
-                            follow(follower, AutoCommon.pickuptosecondscore())
+                        () -> hiveTipped,
+                        sequential(                       // tipped -> opposite hive
+                                follow(follower, AutoCommon.pickuptosecondscore()),
+                                auto.passerOnThenOff(),
+                                auto.shooterOff(),
+                                auto.intakeOff(),
+                                follow(follower, AutoCommon.secondScoreToPark())
                         ),
-
-                        sequential(
-                            follow(follower, AutoCommon.pickupToScore())
+                        sequential(                       // not tipped -> same hive
+                                follow(follower, AutoCommon.pickupToScore()),
+                                auto.passerOnThenOff(),
+                                auto.shooterOff(),
+                                auto.intakeOff(),
+                                follow(follower, AutoCommon.park())
                         )
-                ),
-                auto.passerOnThenOff(),
-                auto.shooterOff(),
-                auto.intakeOff(),
-                follow(follower, AutoCommon.park())
+                )
         );
     }
 
@@ -70,6 +88,11 @@ public class AutoAutoHive extends OpMode {
         sensors.runCam(new TelemetryPacket());
         telemetry.addData("Cluster Detected", sensors.clusterDetected);
         telemetry.update();
+    }
+
+    @Override
+    public void start() {
+        schedule(Routine());
     }
 
     public boolean gotCluster() {
