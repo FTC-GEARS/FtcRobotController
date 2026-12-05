@@ -16,8 +16,8 @@ public class GarageDoorServoSetup extends OpMode {
 
     @Override
     public void init() {
-        door1 = hardwareMap.get(Servo.class, "garagedoor1");
-        door2 = hardwareMap.get(Servo.class, "garagedoor2");
+        door1 = hardwareMap.get(Servo.class, "garagedoorR");
+        door2 = hardwareMap.get(Servo.class, "garagedoorL");
 
         door1.setDirection(Servo.Direction.FORWARD);
         door2.setDirection(Servo.Direction.REVERSE);

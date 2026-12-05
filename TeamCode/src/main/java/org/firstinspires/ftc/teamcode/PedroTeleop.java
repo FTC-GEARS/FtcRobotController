@@ -22,6 +22,7 @@ public class PedroTeleop extends OpMode {
 
     private FtcDashboard dashboard;
 
+
     public static double maxIntake = 0.8;
     public static double maxPasser = 0.7;
     public static double maxPower = 1.0;
@@ -47,7 +48,7 @@ public class PedroTeleop extends OpMode {
 
     }
 
-    private boolean previousA, previousShoot, previousX, previousY, previousDU, previousDD, previousL1, previousResetYaw = false;
+    private boolean previousA, previousShoot, previousX, previousY, previousDU, previousDD, previousL1, previousDR, previousDL, previousResetYaw = false;
 
 
 
@@ -93,6 +94,8 @@ public class PedroTeleop extends OpMode {
         boolean currentDD = gamepad2.dpad_down;
         boolean currentResetYaw = gamepad1.left_trigger_pressed && gamepad1.right_trigger_pressed;
         boolean currentL1 = gamepad2.left_bumper;
+        boolean currentDR = gamepad2.dpad_right;
+        boolean currentDL = gamepad2.dpad_left;
 
         if (currentDU && !previousDU) {
             shooterRPM += 10;
@@ -105,6 +108,14 @@ public class PedroTeleop extends OpMode {
 
         if (currentY && !previousY) {
             mGuts.toggleShooter();
+        }
+
+        if (currentDL && !previousDL) {
+            mGuts.doorOpen();
+        }
+
+        if (currentDR && !previousDR) {
+            mGuts.doorClose();
         }
 
         if (currentResetYaw && !previousResetYaw) {
@@ -143,6 +154,8 @@ public class PedroTeleop extends OpMode {
         previousDD = currentDD;
         previousResetYaw = currentResetYaw;
         previousL1 = currentL1;
+        previousDR = currentDR;
+        previousDL = currentDL;
 
         addTele(mainPacket,"Robot X", robotPose.x());
         addTele(mainPacket,"Robot Y", robotPose.y());

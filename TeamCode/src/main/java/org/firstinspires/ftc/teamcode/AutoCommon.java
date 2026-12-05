@@ -32,12 +32,12 @@ public class AutoCommon {
     public static final Pose secondcontroltPose = poseFactory.of(58, 132.5 - 9, 90);
     public static final Pose secondScorePose = poseFactory.of(58, 132.5-4, 90);
 
-    public static final Pose farParkPose       = poseFactory.of(17, 125, 180);
+    public static final Pose farParkPose       = poseFactory.of(17, 125, 90);
 
     public static final Pose control2Pose     = poseFactory.of(24, 113, 180);
 
 
-    public static final Pose instaparkstartPose       = poseFactory.of(12, 132.5, 90);
+    public static final Pose instaparkstartPose       = poseFactory.of(17, 132.5, 90);
     // -------------------------------------------------------------------------
     // Paths
     // -------------------------------------------------------------------------
@@ -123,6 +123,14 @@ public class AutoCommon {
     /** Turns the intake motor OFF. */
     public Command intakeOff() {
         return instant(() -> intake.setIntakeState(IntakeV3.MotorState.MOTOR_OFF));
+    }
+
+    public Command doorOpen() {
+        return instant(() -> mGuts.doorOpen());
+    }
+
+    public Command doorCLose() {
+        return instant(() -> mGuts.doorClose());
     }
 
     /**

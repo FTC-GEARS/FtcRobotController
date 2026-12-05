@@ -1,9 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -19,21 +22,36 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous(name = "Auto: auto shooter ", group = "Autonomous")
 public class AutoAutoHive extends OpMode {
     private Follower follower;
-    private Sensors sensors = new Sensors();
-    private autoSecondShooter shoot2 = new autoSecondShooter();
-    private Autopickup shoot1 = new Autopickup();
+    private final Sensors sensors = new Sensors();
     private final AutoCommon auto = new AutoCommon();
 
-    private Command autoRoutine() {
-        if(!sensors.clusterDetected) {
-            return(shoot2.autoRoutine());
-        }
-        else{
-            return sequential(
-                shoot1.autoRoutine()
-            );
-        }
+
+    private Command Routine() {
+        return sequential(
+                auto.shooterOn(),
+                auto.intakeOn(),
+                follow(follower, AutoCommon.startToScore()),
+                auto.passerOnThenOff(),
+                follow(follower, AutoCommon.scoreToPickup()), //ALWAYS RUN
+                conditional(
+                        this::gotCluster,
+
+                        sequential(
+                            follow(follower, AutoCommon.pickuptosecondscore())
+                        ),
+
+                        sequential(
+                            follow(follower, AutoCommon.pickupToScore())
+                        )
+                ),
+                auto.passerOnThenOff(),
+                auto.shooterOff(),
+                auto.intakeOff(),
+                follow(follower, AutoCommon.park())
+        );
     }
+
+
 
     @Override
     public void init() {
@@ -44,11 +62,22 @@ public class AutoAutoHive extends OpMode {
         follower.update();
 
         auto.initMechanisms(hardwareMap);
+        sensors.initCam(hardwareMap, telemetry);
     }
 
     @Override
-    public void start() {
-        schedule(autoRoutine());
+    public void init_loop() {
+        sensors.runCam(new TelemetryPacket());
+        telemetry.addData("Cluster Detected", sensors.clusterDetected);
+        telemetry.update();
+    }
+
+    public boolean gotCluster() {
+        sensors.runCam(new TelemetryPacket());
+        telemetry.addData("Cluster Detected", sensors.clusterDetected);
+        telemetry.update();
+
+        return sensors.clusterDetected;
     }
 
     @Override
@@ -60,11 +89,13 @@ public class AutoAutoHive extends OpMode {
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Follower Mode", follower.mode());
+        telemetry.addData("Cluster Detected", sensors.clusterDetected);
         telemetry.update();
     }
 
     @Override
     public void stop() {
-        OpModeStorage.autonomousEndPose = follower.pose(); //saves your position in that file
+        sensors.close();
+        OpModeStorage.autonomousEndPose = follower.pose();
     }
 }

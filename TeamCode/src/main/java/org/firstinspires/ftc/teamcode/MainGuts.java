@@ -1,12 +1,15 @@
 package org.firstinspires.ftc.teamcode;
 
+
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.MotorControlAlgorithm;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 @Config
 public class MainGuts {
@@ -16,9 +19,12 @@ public class MainGuts {
     private static double p = 54.3623, i = 0.0000, d = 5.4362, f = 12.1345;
 
     private DcMotorEx shooter, passer;
+    private Servo gDoorL, gDoorR;
 
     private double shooterRPM;
     private double maxPasser = 0.8;
+    private double pos = 0.5;
+
 
     public enum PasserState {
         MOTOR_ON,
@@ -31,11 +37,17 @@ public class MainGuts {
         MOTOR_OFF,
     }
 
+    public enum GDoorState {
+        OPEN,
+        CLOSED,
+    }
+
     private ElapsedTime timer = new ElapsedTime();
     private boolean isTimerActive = false;
 
     private PasserState passerState = PasserState.MOTOR_OFF;
     private ShooterState shooterState = ShooterState.MOTOR_OFF;
+    private GDoorState gDoorState = GDoorState.CLOSED;
 
     public void setPasserState(MainGuts.PasserState state) {
         this.passerState = state;
@@ -66,16 +78,20 @@ public class MainGuts {
 
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         passer = hardwareMap.get(DcMotorEx.class, "transfer");
+        gDoorL = hardwareMap.get(Servo.class, "garagedoorL");
+        gDoorR = hardwareMap.get(Servo.class, "garagedoorR");
 
         shooter.setDirection(DcMotor.Direction.REVERSE);
         passer.setDirection(DcMotor.Direction.REVERSE);
+        gDoorR.setDirection(Servo.Direction.FORWARD);
+        gDoorL.setDirection(Servo.Direction.REVERSE);
 
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         passer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-         new PIDFCoefficients(p, i, d, f, MotorControlAlgorithm.PIDF));
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(p, i, d, f, MotorControlAlgorithm.PIDF));
     }
 
     public void updateShooter(double shooterRPM) {
@@ -121,6 +137,17 @@ public class MainGuts {
             shooterState = ShooterState.MOTOR_OFF;
             shooter.setPower(0.0);
         }
+
+    }
+
+    public void doorOpen(){
+        gDoorR.setPosition(0);
+        gDoorL.setPosition(0);
+    }
+
+    public void doorClose(){
+        gDoorR.setPosition(1);
+        gDoorL.setPosition(1);
 
     }
 

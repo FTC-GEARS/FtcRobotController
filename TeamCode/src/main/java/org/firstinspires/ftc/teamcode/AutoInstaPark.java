@@ -23,6 +23,7 @@ public class AutoInstaPark extends OpMode {
                 //auto.intakeOn(),
                 //follow(follower, AutoCommon.startToScore()),
                // auto.passerOnThenOff(),
+                auto.doorOpen(),
                 follow(follower, AutoCommon.instaPark())
         );
     }

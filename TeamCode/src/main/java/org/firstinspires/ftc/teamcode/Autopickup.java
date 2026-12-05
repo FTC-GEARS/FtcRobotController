@@ -20,12 +20,12 @@ public class Autopickup extends OpMode {
     public Command autoRoutine() {
         return sequential(
                 auto.shooterOn(),
-                auto.intakeOn(),
                 follow(follower, AutoCommon.startToScore()),
+                auto.doorOpen(),
+                auto.intakeOn(),
                 auto.passerOnThenOff(),
                 follow(follower, AutoCommon.scoreToPickup()),
                 follow(follower, AutoCommon.pickupToScore()),
-                follow(follower, AutoCommon.pickuptosecondscore()),
                 auto.passerOnThenOff(),
                 auto.shooterOff(),
                 auto.intakeOff(),
