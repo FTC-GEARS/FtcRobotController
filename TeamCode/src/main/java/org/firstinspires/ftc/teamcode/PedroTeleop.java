@@ -16,9 +16,51 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @TeleOp(name = "Robot: PEDRO MECANUM", group = "Robot")
 @Config
 public class PedroTeleop extends OpMode {
+
+
+    Map<String, Map<String, Integer>> hiveList = new HashMap<>(); //main list
+
+    //four hives
+    Map<String, Integer> RS = new HashMap<>();
+    Map<String, Integer> RA = new HashMap<>();
+    Map<String, Integer> BS = new HashMap<>();
+    Map<String, Integer> BA = new HashMap<>();
+
+
+    public void hiveLocalData(){
+        //appened locations to hives
+        //append red scoring
+        RS.put("x",50);
+        RS.put("y",-90);
+        //append red audience
+        RA.put("x",50);
+        RA.put("y",-90);
+        //append blue scoring
+        BS.put("x",50);
+        BS.put("y",-90);
+        //append blue audience
+        BA.put("x",50);
+        BA.put("y",-90);
+
+        //append to main
+        hiveList.put("RS", RS);
+        hiveList.put("RA", RA);
+        hiveList.put("BS", BS);
+        hiveList.put("BA", BA);
+
+
+    }
+
+
+
+
+
 
     private FtcDashboard dashboard;
 
@@ -32,6 +74,7 @@ public class PedroTeleop extends OpMode {
     IntakeV3 intake = new IntakeV3();
     MainGuts mGuts = new MainGuts();
     Sensors sensors = new Sensors();
+    MACROS macros = new MACROS();
     private Follower follower;
 
 
@@ -71,17 +114,17 @@ public class PedroTeleop extends OpMode {
         // Add camera and AprilTag information
         sensors.runCam(mainPacket);
 
+        // Update follower/odometry first to get current pose
+        follower.update();
+        Pose robotPose = follower.pose(); // returns current Pose object (X, Y, Heading)
+
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
                 -gamepad1.right_stick_x,
-                follower.pose().heading()
+                (macros.tLockOn ? MACROS.TargetLock.getLockAngle(robotPose.x(), robotPose.y(), 500, 1, 1) : robotPose.heading())
         );
         follower.manual(powers);
-
-        follower.update();
-
-        Pose robotPose = follower.pose(); // returns a Pose object
 
 
 

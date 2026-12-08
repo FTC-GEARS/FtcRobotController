@@ -32,6 +32,7 @@ package org.firstinspires.ftc.teamcode;
 // import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 // import com.qualcomm.robotcore.hardware.IMU;
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -65,6 +66,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
     private double maxPower;
     private double maxSpeed;
+
+    private boolean DFR = true;
 
 
     public void initMecanum(HardwareMap hardwareMap, double maxPower, double maxSpeed) {
@@ -133,7 +136,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
     }
 
     // This routine drives the robot field relative
-    public void driveFieldRelative(double forward, double right, double rotate) {
+    public Pose2D driveFieldRelative(double forward, double right, double rotate) {
         // Update pinpoint data
         updatePinpoint();
 
@@ -153,8 +156,16 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
         newRight *= 1.1;
 
         // Finally, call the drive method with robot relative forward and right amounts
-        drive(newForward, newRight, rotate);
+        Pose2D pose = pinpoint.getPosition();
+        Pose DFRpose = new Pose(
+                pose.getX(DistanceUnit.INCH),
+                pose.getY(DistanceUnit.INCH),
+                theta
+        );
+
+        return pose;
     }
+
 
     // Thanks to FTC16072 for sharing this code!!
 

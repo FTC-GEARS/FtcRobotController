@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class MACROS {
 
     private HardwareMap hwMap;
     private Follower follower;
+
+    public boolean tLockOn = false;
 
     public void initMacros(HardwareMap hardwareMap, Follower follower) {
         this.hwMap = hardwareMap;
@@ -24,26 +25,16 @@ public class MACROS {
             this.state = state;
         }
     }
-    private TLockState tLockState =TLockState.TLock_OFF;
+    private TLockState tLockState = TLockState.TLock_OFF;
 
-    public class TargetLock {
+    public void toggleTL() {
+        tLockOn = !tLockOn;
+        tLockState = tLockOn ? TLockState.TLock_ON : TLockState.TLock_OFF;
+    }
 
-        public void toggleTL() {
+    public static class TargetLock {
 
-        }
-
-        // Gets lock angle automatically using Pedro's follower odometry
-        /*public Pose runGetLockAngle(double targetX, double targetY, double width, Pose OGPose) {
-            if (tLockState == TLockState.TLock_ON && follower != null) {
-                Pose pose = follower.pose();
-                return new Pose(getLockAngle(pose.x(), pose.y(), targetX, targetY, width));
-            }
-            else{
-                return OGPose;
-            }
-        }*/
-
-        public double getLockAngle(double x, double y, double targetX, double targetY, double width) {
+        public static double getLockAngle(double x, double y, double targetX, double targetY, double width) {
             double a = targetX - x;
             double b = targetY - y;
             double theta = Math.atan2(b, a);

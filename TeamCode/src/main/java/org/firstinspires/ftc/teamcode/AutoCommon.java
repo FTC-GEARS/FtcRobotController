@@ -61,7 +61,7 @@ public class AutoCommon {
 
     public static final double DEFAULT_MAX_INTAKE = 0.8;
     public static final double DEFAULT_MAX_PASSER = 0.8;
-    public static final double DEFAULT_SHOOTER_RPM = 1120;
+    public static final double DEFAULT_SHOOTER_RPM = 1140;
 
     public final MainGuts mGuts = new MainGuts();
     public final IntakeV3 intake = new IntakeV3();
