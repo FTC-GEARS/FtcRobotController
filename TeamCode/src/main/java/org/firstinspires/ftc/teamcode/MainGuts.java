@@ -11,10 +11,10 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.MACROS;
+
 @Config
 public class MainGuts {
-
-
 
     private static double p = 54.3623, i = 0.0000, d = 5.4362, f = 12.1345;
 
@@ -24,6 +24,8 @@ public class MainGuts {
     private double shooterRPM;
     private double maxPasser = 0.8;
     private double pos = 0.5;
+
+    MACROS macros = new MACROS();
 
 
     public enum PasserState {
@@ -102,6 +104,12 @@ public class MainGuts {
     }
 
     private void setShooterOn() {
+        /*if (!macros.tLockOn){
+            shooter.setVelocity(shooterRPM);
+        }
+        else {
+            shooter.setVelocity(MACROS.TargetLock.getLockRpm());
+        }*/
         shooter.setVelocity(shooterRPM);
         //shooter.setVelocityPIDFCoefficients(p, i, d, f);
         //shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);

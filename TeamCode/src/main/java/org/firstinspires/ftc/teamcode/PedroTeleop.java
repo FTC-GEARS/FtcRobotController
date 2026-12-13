@@ -24,14 +24,6 @@ import java.util.Map;
 @Config
 public class PedroTeleop extends OpMode {
 
-
-
-
-
-
-
-
-
     private FtcDashboard dashboard;
 
 
@@ -55,7 +47,7 @@ public class PedroTeleop extends OpMode {
         mGuts.initGuts(hardwareMap, maxPasser, shooterRPM);
         dashboard = FtcDashboard.getInstance();
         sensors.initCam(hardwareMap, telemetry);
-        macros.initMacros(hardwareMap, follower);
+        macros.initMacros(hardwareMap, follower, 500);
 
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
@@ -96,7 +88,7 @@ public class PedroTeleop extends OpMode {
 
 
         if (macros.tLockOn) {
-            double target = MACROS.TargetLock.getLockAngle(robotPose.x(), robotPose.y(), 500);
+            double target = MACROS.TargetLock.getLockAngle();
             double error = AngleUnit.normalizeRadians(target - heading);
             turn = Range.clip(kP * error, -1, 1);   // simple P (add D if it oscillates)
         }
@@ -114,7 +106,7 @@ public class PedroTeleop extends OpMode {
         // Button inputs
         boolean currentA = gamepad2.a;
         boolean currentShoot = gamepad2.b||gamepad1.b;
-        boolean currentX = gamepad2.x;
+        boolean currentX = gamepad2.x||gamepad1.x;
         boolean currentY = gamepad2.y;
         boolean currentDU = gamepad2.dpad_up;
         boolean currentDD = gamepad2.dpad_down;
