@@ -15,6 +15,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
+import com.qualcomm.robotcore.util.Range;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,38 +25,7 @@ import java.util.Map;
 public class PedroTeleop extends OpMode {
 
 
-    Map<String, Map<String, Integer>> hiveList = new HashMap<>(); //main list
 
-    //four hives
-    Map<String, Integer> RS = new HashMap<>();
-    Map<String, Integer> RA = new HashMap<>();
-    Map<String, Integer> BS = new HashMap<>();
-    Map<String, Integer> BA = new HashMap<>();
-
-
-    public void hiveLocalData(){
-        //appened locations to hives
-        //append red scoring
-        RS.put("x",50);
-        RS.put("y",-90);
-        //append red audience
-        RA.put("x",50);
-        RA.put("y",-90);
-        //append blue scoring
-        BS.put("x",50);
-        BS.put("y",-90);
-        //append blue audience
-        BA.put("x",50);
-        BA.put("y",-90);
-
-        //append to main
-        hiveList.put("RS", RS);
-        hiveList.put("RA", RA);
-        hiveList.put("BS", BS);
-        hiveList.put("BA", BA);
-
-
-    }
 
 
 
@@ -85,6 +55,7 @@ public class PedroTeleop extends OpMode {
         mGuts.initGuts(hardwareMap, maxPasser, shooterRPM);
         dashboard = FtcDashboard.getInstance();
         sensors.initCam(hardwareMap, telemetry);
+        macros.initMacros(hardwareMap, follower);
 
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
@@ -102,6 +73,7 @@ public class PedroTeleop extends OpMode {
         packet.put(caption, data);
     }
 
+    public static double kP = 1;
 
     @Override
     public void loop() {
@@ -114,15 +86,26 @@ public class PedroTeleop extends OpMode {
         // Add camera and AprilTag information
         sensors.runCam(mainPacket);
 
-        // Update follower/odometry first to get current pose
+        // Update follower/odometry first to get cur rent pose
         follower.update();
         Pose robotPose = follower.pose(); // returns current Pose object (X, Y, Heading)
+
+        double heading = robotPose.heading();
+        double turn = -gamepad1.right_stick_x;
+
+
+
+        if (macros.tLockOn) {
+            double target = MACROS.TargetLock.getLockAngle(robotPose.x(), robotPose.y(), 500);
+            double error = AngleUnit.normalizeRadians(target - heading);
+            turn = Range.clip(kP * error, -1, 1);   // simple P (add D if it oscillates)
+        }
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
-                -gamepad1.right_stick_x,
-                (macros.tLockOn ? MACROS.TargetLock.getLockAngle(robotPose.x(), robotPose.y(), 500, 1, 1) : robotPose.heading())
+                turn,
+                robotPose.heading()
         );
         follower.manual(powers);
 

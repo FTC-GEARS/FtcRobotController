@@ -3,12 +3,17 @@ package org.firstinspires.ftc.teamcode;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class MACROS {
 
     private HardwareMap hwMap;
     private Follower follower;
 
     public boolean tLockOn = false;
+
+
 
     public void initMacros(HardwareMap hardwareMap, Follower follower) {
         this.hwMap = hardwareMap;
@@ -25,21 +30,55 @@ public class MACROS {
             this.state = state;
         }
     }
+
+    public enum Color{ //X POS
+        RED(50),
+        BLUE(75);
+
+        public final double hx;
+        Color(int hx) { this.hx = hx;}
+    }
+
+    public enum Side{ //Y POS
+        AUD(30),
+        SCO(90);
+
+        public final double hy;
+        Side(int hy) { this.hy = hy;}
+    }
+
+
     private TLockState tLockState = TLockState.TLock_OFF;
+    public static Color color = Color.RED;
+    public static Side side = Side.AUD;
 
     public void toggleTL() {
         tLockOn = !tLockOn;
         tLockState = tLockOn ? TLockState.TLock_ON : TLockState.TLock_OFF;
     }
 
+    public void toggleColor(){
+        MACROS.color = this.color == Color.RED ? Color.BLUE : Color.RED;
+    }
+
+
+    public static void toggleSide(boolean side){
+        MACROS.side = side ? Side.AUD : Side.SCO;
+    }
     public static class TargetLock {
 
-        public static double getLockAngle(double x, double y, double targetX, double targetY, double width) {
-            double a = targetX - x;
-            double b = targetY - y;
+
+        public static double getLockAngle(double x, double y, double width) {
+
+            toggleSide(y > width / 2);
+
+            double a = color.hx - x;
+            double b = side.hy - y;
+
+
             double theta = Math.atan2(b, a);
 
-            if (y > width / 2) {
+            if (side == Side.AUD){
                 theta *= -1;
             }
 
@@ -47,3 +86,7 @@ public class MACROS {
         }
     }
 }
+
+
+
+//RE_DO HOW THE LISTS ARE. MAYBE DO A PER SIDE THING SO IT WOUILD BE MAINLIST[COLOR[SIDE[X/Y]]]
